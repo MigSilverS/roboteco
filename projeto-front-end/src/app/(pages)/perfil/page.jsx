@@ -15,6 +15,11 @@ import {
     sairDoSistema
 } from "@/app/dados/cadastro";
 
+const titulosPerfil = {
+    2: "Perfil do educador",
+    3: "Perfil da equipe"
+};
+
 export default function Perfil() {
     const router = useRouter();
     const [usuario, setUsuario] = useState(null);
@@ -105,7 +110,7 @@ export default function Perfil() {
                                             </span>
 
                                             <Titulo
-                                                titulo={usuario.tipId === 3 ? "Perfil da equipe" : "Perfil do aluno"}
+                                                titulo={titulosPerfil[usuario.tipId] ?? "Perfil do aluno"}
                                                 nivel={2}
                                                 estilo={{ color: "var(--yellow)", lineHeight: 1.1 }}
                                             />

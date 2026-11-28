@@ -1,0 +1,133 @@
+.container {
+    width: 100%;
+    max-width: 1360px;
+    margin-inline: auto;
+    padding: clamp(1rem, 3vw, 3rem);
+    color: var(--blue);
+    font-family: "Nunito Sans", sans-serif;
+}
+
+.hero {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: 1.75rem;
+    color: var(--color-primary);
+    background: linear-gradient(125deg, var(--blue), #03314f);
+}
+
+.heroTexto {
+    color: #d7e3f4;
+}
+
+.painel {
+    min-width: 0;
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    border: 1px solid #e3eaf2;
+    border-radius: 1.4rem;
+    background-color: #fff;
+}
+
+.metrica {
+    color: var(--blue);
+    font-family: "Quicksand", sans-serif;
+    font-size: 1.7rem;
+    line-height: 1;
+}
+
+.icone {
+    display: inline-flex;
+    width: 2.6rem;
+    height: 2.6rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #eaf0fa;
+    color: var(--blue);
+}
+
+.iconePendente {
+    background-color: #fff0cc;
+}
+
+.aba {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid #dce5ef;
+    border-radius: 0.8rem;
+    background-color: #fff;
+    color: var(--blue);
+    font-weight: 700;
+}
+
+.aba:is(:hover, :focus-visible),
+.grupo:is(:hover, :focus-visible) {
+    border-color: var(--yellow);
+    background-color: #fffaea;
+    color: var(--blue);
+}
+
+.aba:focus-visible,
+.grupo:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.aba[aria-selected="true"] {
+    border-color: #facc15;
+    background: linear-gradient(130deg, #fde68a, #facc15);
+    color: var(--blue);
+}
+
+.grupo {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #e3eaf2;
+    border-radius: 0.85rem;
+    background-color: #fff;
+    color: var(--blue);
+    text-align: left;
+}
+
+.grupo[aria-pressed="true"] {
+    border-color: var(--yellow);
+    background-color: #fffaea;
+    color: var(--blue);
+}
+
+.fundoSuave {
+    border-radius: 0.9rem;
+    background-color: #f1f3ff;
+}
+
+.lista {
+    --bs-list-group-border-color: #e3eaf2;
+}
+
+@media (max-width: 575.98px) {
+    .hero h1 {
+        font-size: clamp(1.5rem, 7vw, 2rem) !important;
+    }
+
+    .painel h2 {
+        font-size: 1.35rem !important;
+    }
+
+    .cartaoMetrica {
+        padding: 0.65rem;
+    }
+
+    .cartaoMetrica .icone,
+    .grupo .icone {
+        display: none;
+    }
+
+    .metrica {
+        font-size: 1.4rem;
+    }
+
+    .listaGrupos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

@@ -16,7 +16,17 @@ const linksPadrao = {
     { label: "Painel Admin", href: "/admin/painel-admin" },
     { label: "Conteudos", href: "/aluno/conteudos" },
     { label: "Perfil", href: "/perfil" }
+  ],
+  escola: [
+    { label: "Painel do Educador", href: "/escola/painel-do-educador" },
+    { label: "Perfil", href: "/perfil" }
   ]
+};
+
+const titulosPerfil = {
+  aluno: "Area do Aluno",
+  admin: "Area da Equipe",
+  escola: "Área do Educador"
 };
 
 export default function SidebarPosLogin({ perfil = "aluno", links, children }) {
@@ -31,7 +41,7 @@ export default function SidebarPosLogin({ perfil = "aluno", links, children }) {
     return linksPadrao[perfil] ?? linksPadrao.aluno;
   }, [links, perfil]);
 
-  const tituloPerfil = perfil === "admin" ? "Area da Equipe" : "Area do Aluno";
+  const tituloPerfil = titulosPerfil[perfil] ?? titulosPerfil.aluno;
 
   const renderLinks = (aoClicar) => (
     <nav className={styles.navList}>

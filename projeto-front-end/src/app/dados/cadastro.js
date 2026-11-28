@@ -103,6 +103,10 @@ export function obterRotaPorTipoUsuario(tipId) {
         return "/admin/painel-admin";
     }
 
+    if (tipId === 2) {
+        return "/escola/painel-do-educador";
+    }
+
     return "/aluno/painel-do-aluno";
 }
 
