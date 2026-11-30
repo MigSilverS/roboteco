@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -9,27 +9,59 @@ import Footer from "@/app/components/Footer/Footer";
 import Titulo from "@/app/components/Titulo/Titulo";
 import Texto from "@/app/components/Texto/Texto";
 import img from "@/app/images/login.jpg";
-import { autenticarUsuario, obterRotaPorTipoUsuario } from "@/app/dados/cadastro";
+// import { autenticarUsuario, obterRotaPorTipoUsuario } from "@/app/dados/cadastro";
+import axios from "axios";
+axios.defaults.withCredentials = true;
+axios.defaults.withXSRFToken = true;
+axios.defaults.headers.common["Accept"] = "application/json";
 
 export default function Login() {
-    const router = useRouter();
-    const [email, setEmail] = useState("");
-    const [senha, setSenha] = useState("");
+
+    // const router = useRouter();
+    // const [email, setEmail] = useState("");
+    // const [senha, setSenha] = useState("");
+    const [erro, setErro] = useState("");
     const [mensagem, setMensagem] = useState({ tipo: "", texto: "" });
 
-    function handleSubmit(event) {
-        event.preventDefault();
+    // function handleSubmit(event) {
+    //     event.preventDefault();
 
-        const resultado = autenticarUsuario(email, senha);
+    //     const resultado = autenticarUsuario(email, senha);
 
-        if (!resultado.ok) {
-            setMensagem({ tipo: "erro", texto: resultado.mensagem });
-            return;
+    //     if (!resultado.ok) {
+    //         setMensagem({ tipo: "erro", texto: resultado.mensagem });
+    //         return;
+    //     }
+
+    //     setMensagem({ tipo: "sucesso", texto: resultado.mensagem });
+    //     router.push(obterRotaPorTipoUsuario(resultado.usuario.tipId));
+    // }
+
+
+    async function logar(event) {
+        event.preventDefault()
+
+        const formulario = event.currentTarget;
+        const dados = new FormData(formulario);
+
+        try {
+            await axios.get("http://localhost:8000/sanctum/csrf-cookie");
+
+            const resposta = await axios.post("http://localhost:8000/api/login", dados);
+
+            console.log(resposta.data.usuario);
+
+            setMensagem({ tipo: "sucesso", texto: 'logado' });
+
+        } catch (erro) {
+            console.error("Erro ao realizar login:", erro);
+            console.error(erro.response?.data);
+            setErro("Erro no login");
+        } finally {
+
         }
-
-        setMensagem({ tipo: "sucesso", texto: resultado.mensagem });
-        router.push(obterRotaPorTipoUsuario(resultado.usuario.tipId));
     }
+
 
     return (
         <div className="d-flex flex-column min-vh-100">
@@ -102,18 +134,19 @@ export default function Login() {
                                                 className="rounded-4 p-4 p-md-5 border"
                                                 style={{ backgroundColor: "var(--yellow-weak)", borderColor: "rgba(2, 36, 58, 0.08)" }}
                                             >
-                                                <form className="row g-3" onSubmit={handleSubmit}>
+                                                <form className="row g-3" onSubmit={logar}>
                                                     <div className="col-12">
                                                         <label htmlFor="login-email" className="form-label fw-semibold text-dark">
                                                             Email
                                                         </label>
                                                         <input
-                                                            id="login-email"
                                                             type="email"
+                                                            name="usuEmail"
+                                                            id="login-email"
                                                             className="form-control"
                                                             placeholder="voce@exemplo.com"
-                                                            value={email}
-                                                            onChange={(event) => setEmail(event.target.value)}
+                                                        // value={email}
+                                                        // onChange={(event) => setEmail(event.target.value)}
                                                         />
                                                     </div>
 
@@ -127,12 +160,13 @@ export default function Login() {
                                                             </Link>
                                                         </div>
                                                         <input
-                                                            id="login-password"
                                                             type="password"
+                                                            name="usuSenha"
+                                                            id="login-password"
                                                             className="form-control"
                                                             placeholder="Sua senha"
-                                                            value={senha}
-                                                            onChange={(event) => setSenha(event.target.value)}
+                                                        // value={senha}
+                                                        // onChange={(event) => setSenha(event.target.value)}
                                                         />
                                                     </div>
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Footer from "@/app/components/Footer/Footer";
 import SidebarPosLogin from "@/app/components/SidebarPosLogin/SidebarPosLogin";
 import Titulo from "@/app/components/Titulo/Titulo";
@@ -21,6 +21,7 @@ import { BiSolidSchool } from "react-icons/bi";
 import { CiSearch } from "react-icons/ci";
 import { IoFilter } from "react-icons/io5";
 import { FaPlus } from "react-icons/fa";
+import axios from "axios";
 
 const linksAdmin = [
     { label: "Painel Admin", href: "/admin/painel-admin" },
@@ -39,12 +40,37 @@ export default function PainelAdmin() {
         )
     }
 
+    const [abreModal, setModalAberto] = useState(false)
+
+    const [indicador, setIndicadores] = useState({})
+    const [erro, setErro] = useState("");
+
+    useEffect(() => {
+
+        async function buscarIndicadores() {
+            try {
+                const resposta = await axios.get(
+                    "http://localhost:8000/api/admin"
+                );
+
+                setIndicadores(resposta.data);
+                setErro("");
+            } catch (erro) {
+                console.error("Erro ao buscar indicadores:", erro);
+                setErro("Erro os indicadores.");
+            } finally {
+
+            }
+        }
+        buscarIndicadores();
+
+    }, []);
 
     const cardMos = [
         {
             id: 1,
             descricao: "ALUNOS ATIVOS",
-            metrica: 50,
+            metrica: indicador.qtd_alunos,
             icon: <FaUsers className="p-2 rounded-circle" size={48} style={{ backgroundColor: "#cfe5ff" }} />,
             cores: { color: "#001629" },
         },
@@ -58,7 +84,7 @@ export default function PainelAdmin() {
         {
             id: 3,
             descricao: "MÓDULOS PUBLICADOS",
-            metrica: 10,
+            metrica: indicador.qtd_conteudos,
             icon: <PiBookOpenText className="p-2 rounded-circle" size={48} style={{ backgroundColor: "#cfe5ff" }} />,
             cores: { color: "#001629" },
         },
@@ -70,8 +96,6 @@ export default function PainelAdmin() {
             cores: { color: "#001629" },
         }
     ]
-
-    const [abreModal, setModalAberto] = useState(false)
 
     return (
         <>
@@ -87,7 +111,7 @@ export default function PainelAdmin() {
                                     <div className="col-xl-3 col-lg-6 col-12" key={item.id}>
                                         <div className="h-100 bg-white p-4" style={{ ...item.cores, borderRadius: '25px' }}>
                                             <div>
-                                                <p className="fw-semibold" style={{fontSize: "0.8em"}}>{item.descricao}</p>
+                                                <p className="fw-semibold" style={{ fontSize: "0.8em" }}>{item.descricao}</p>
                                             </div>
                                             <div className="d-flex justify-content-between align-items-center">
                                                 <Titulo titulo={item.metrica} nivel={1} />

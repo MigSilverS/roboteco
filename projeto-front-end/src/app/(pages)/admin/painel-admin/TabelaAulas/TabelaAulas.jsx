@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { FaPencilAlt } from "react-icons/fa";
 import { IoEyeOutline } from "react-icons/io5";
 import { TiDownload } from "react-icons/ti";
+import EditarAula from "../EditarAula/EditarAula"
 import axios from "axios";
 
 export default function TabelaAulas() {
 
+    const [abreModal, setModalAberto] = useState(false)
     const [conteudos, setConteudos] = useState([])
     const [erro, setErro] = useState("");
 
@@ -35,7 +37,7 @@ export default function TabelaAulas() {
         if (status == "Publicado") {
             return "#9AF7A7"
         } else {
-            return "#DDE2F3"
+            return "#D3D3D3"
         }
     }
 
@@ -66,9 +68,19 @@ export default function TabelaAulas() {
                                     <td className="p-4">{conteudo.conNivel}</td>
                                     <td className="p-4"><span className="rounded-5 fw-semibold px-4 py-1" style={{ backgroundColor: statusCor(conteudo.conStatus) }}>{conteudo.conStatus}</span></td>
                                     <td className="p-4 d-flex gap-3">
-                                        <FaPencilAlt className="" size={20} />
-                                        <IoEyeOutline className="" size={20} />
-                                        <TiDownload className="" size={20} />
+                                        <button className="border-0 bg-transparent" onClick={() => setModalAberto(true)}>
+                                            {/* passar o id nesse botao */}
+                                            <FaPencilAlt className="" size={20} />
+                                        </button>
+
+
+                                        <button className="border-0 bg-transparent">
+                                            <IoEyeOutline className="" size={20} />
+                                        </button>
+
+                                        <button className="border-0 bg-transparent">
+                                            <TiDownload className="" size={20} />
+                                        </button>
                                     </td>
                                 </tr>
 
@@ -76,6 +88,7 @@ export default function TabelaAulas() {
                         }
                     </tbody>
                 </table>
+                <EditarAula abrirModal={abreModal} fecharModal={() => setModalAberto(false)} />
             </div>
         </>
 

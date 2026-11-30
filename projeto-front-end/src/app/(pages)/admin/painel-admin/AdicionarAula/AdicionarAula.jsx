@@ -10,57 +10,40 @@ import { useState } from "react";
 
 export default function AdicionarAula({ abrirModal, fecharModal }) {
 
-    // const [conteudo, setConteudo] = useState({
-    //     conTitulo: "",
-    //     conDescricao: "",
-    //     conApostila: null,
-    //     conVideo: null,
-    //     catId: "",
-    //     conNivel: "",
-    //     conStatus: ""
-    // })
+    const [salvando, setSalvando] = useState(false);
 
-    // const [salvando, setSalvando] = useState(false);
+    const [mensagemSucesso, setMensagemSucesso] = useState("");
+    const [erro, setErro] = useState("");
 
-    // const [mensagemSucesso, setMensagemSucesso] = useState("");
-    // const [erro, setErro] = useState("");
+    async function cadastrarConteudo(event) {
+        event.preventDefault()
 
-    // function atualizarCampo(e) {
+        const formulario = event.currentTarget;
+        const status = event.nativeEvent.submitter?.value || "Rascunho";
 
-    //     const { name, value } = e.target;
-    //     setConteudo(
-    //         (dadosAtuais) => ({
-    //             ...dadosAtuais,
-    //             [name]: value
-    //         })
-    //     )
-    // }
+        const dados = new FormData(formulario);
+        dados.set("conStatus", status);
+        dados.set("conVideo", null);
+        dados.set("conApostila", null);
 
-    // async function cadastrarConteudo(event) {
-    //     event.preventDefault()
+        setSalvando(true)
+        setMensagemSucesso("")
+        setErro("")
 
-    //     setSalvando(true)
-    //     setMensagemSucesso("")
-    //     setErro("")
-
-    //     try {
-    //         await axios.post("http://localhost:8000/conteudos", conteudo)
-    //         setMensagemSucesso("Conteúdo cadastrado com sucesso!")
-    //         cadastrarConteudo({
-    //             conTitulo: "",
-    //             conDescricao: "",
-    //             conApostila: null,
-    //             conVideo: null,
-    //             catId: "",
-    //             conNivel: "",
-    //             conStatus: "Publicado"
-    //         })
-    //     } catch {
-    //         setErro("Não foi possível cadastrar o conteúdo...")
-    //     } finally {
-    //         setSalvando(false)
-    //     }
-    // }
+        try {
+            await axios.post("http://localhost:8000/api/conteudos", dados)
+            formulario.reset();
+            setMensagemSucesso("Conteúdo cadastrado com sucesso!")
+        } catch (error) {
+            if (error.response?.status === 422) {
+                setErro(error.response.data.errors);
+            } else {
+                setErro("Não foi possível cadastrar o conteúdo...")
+            }
+        } finally {
+            setSalvando(false)
+        }
+    }
 
     return (
         <>
@@ -94,12 +77,11 @@ export default function AdicionarAula({ abrirModal, fecharModal }) {
                                             type="text"
                                             id="titulo"
                                             name="conTitulo"
-                                            // value={conteudo.conTitulo}
-                                            // onChange={atualizarCampo}
                                             className="border-0 p-2 rounded-5 form-control"
                                             placeholder="Ex: Montagem do Robô Seguidor de Linha PID"
                                             style={{ backgroundColor: "#F1F3FF" }}
                                         />
+                                        {erro.conTitulo && <span className="text-danger">{erro.conTitulo[0]}</span>}
                                     </div>
                                 </div>
                                 <div className="col-md-6 col-12 mt-3">
@@ -110,8 +92,6 @@ export default function AdicionarAula({ abrirModal, fecharModal }) {
                                         <select
                                             id="trilha"
                                             name="catId"
-                                            // value={conteudo.catId}
-                                            // onChange={atualizarCampo}
                                             className="border-0 p-2 rounded-5 form-select"
                                             style={{ backgroundColor: "#F1F3FF" }}
                                         >
@@ -129,28 +109,26 @@ export default function AdicionarAula({ abrirModal, fecharModal }) {
                                         <select
                                             id="nivel"
                                             name="conNivel"
-                                            // value={conteudo.conNivel}
-                                            // onChange={atualizarCampo}
                                             className="border-0 p-2 rounded-5 form-select"
                                             style={{ backgroundColor: "#F1F3FF" }}
                                         >
-                                            <option value="basico">Básico (6º - 8º ano)</option>
-                                            <option value="intermediário">Intermediário (9º - 1º ano)</option>
-                                            <option value="avancado">Avançado (2º a 3º ano)</option>
+                                            <option value="Básico">Básico (6º - 8º ano)</option>
+                                            <option value="Intermediário">Intermediário (9º - 1º ano)</option>
+                                            <option value="Avançado">Avançado (2º a 3º ano)</option>
                                         </select>
                                     </div>
                                 </div>
                                 <div className="col-12 mt-3">
                                     <div className="d-flex flex-column">
-                                        <label htmlFor="titulo" className="fw-semibold">
+                                        <label htmlFor="descricao" className="fw-semibold">
                                             DESCRIÇÃO DO DESAFIO / AULA
                                         </label>
                                         <textarea name="conDescricao" id="descricao"
                                             //  value={conteudo.conDescricao} onChange={atualizarCampo} 
-                                            className="border-0 py-3 px-2 rounded-4 form-control" style={{ backgroundColor: "#F1F3FF", resize: "none" }} 
+                                            className="border-0 py-3 px-2 rounded-4 form-control" style={{ backgroundColor: "#F1F3FF", resize: "none" }}
                                             placeholder="Ex: Realize a atividade de Robótica">
-
                                         </textarea>
+                                        {erro.conDescricao && <span className="text-danger">{erro.conDescricao[0]}</span>}
                                     </div>
                                 </div>
                                 <div className="col-md-6 col-12 mt-3">
@@ -164,7 +142,7 @@ export default function AdicionarAula({ abrirModal, fecharModal }) {
                                             <span className="fw-semibold">Vídeo Explicativo</span>
                                             <span className="fw-medium">MP4, MOV até 2GB</span>
                                         </label>
-                                        <input type="file" id="video" className="d-none" accept="video/mp4, video/mov" />
+                                        <input type="file" id="video" name="conVideo" defaultValue="" className="d-none" accept="video/mp4, video/mov" />
                                     </div>
                                 </div>
                                 <div className="col-md-6 col-12 mt-3">
@@ -178,21 +156,41 @@ export default function AdicionarAula({ abrirModal, fecharModal }) {
                                             <span className="fw-semibold">Material complementar</span>
                                             <span className="fw-medium">Apostila PDF</span>
                                         </label>
-                                        <input type="file" id="apostila" className="d-none" accept=".pdf, application/pdf" />
+                                        <input type="file" id="apostila" name="conApostila" defaultValue="" className="d-none" accept=".pdf, application/pdf" />
                                     </div>
                                 </div>
 
                                 <div className="col-md-9 mt-3">
-                                    <button type="submit" className="border-0 py-2 w-100 rounded-5 text-white" style={{ backgroundColor: "var(--blue)" }}>
+                                    <button type="submit" value="Publicado" className="border-0 py-2 w-100 rounded-5 text-white" style={{ backgroundColor: "var(--blue)" }}>
                                         Salvar e Publicar Módulo
                                     </button>
                                 </div>
                                 <div className="col-md-3 mt-3">
-                                    <button className="border-0 py-2 w-100 rounded-5" style={{ backgroundColor: "#F1F3FF" }}>
+                                    <button type="submit" value="Rascunho" className="border-0 py-2 w-100 rounded-5" style={{ backgroundColor: "#F1F3FF" }}>
                                         Rascunho
                                     </button>
                                 </div>
-                                <div className="pb-3"></div>
+
+                                <div className="col-12 pb-3 text-center">
+                                    {erro && (
+                                        <p role="alert" className="text-danger mt-2 mb-0">
+                                            {erro}
+                                        </p>
+                                    )}
+                                    {mensagemSucesso && (
+                                        <p role="status" className="text-success mt-2 mb-0">
+                                            {mensagemSucesso}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {salvando &&
+
+                                    <div>
+
+                                    </div>
+
+                                }
                             </div>
                         </form>
                     </div>
