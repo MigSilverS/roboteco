@@ -8,7 +8,7 @@ import styles from "./AdicionarAula.module.css"
 import axios from "axios";
 import { useState } from "react";
 
-export default function AdicionarAula({ abrirModal, fecharModal }) {
+export default function AdicionarAula({ abrirModal, fecharModal, setAtualizarTbl }) {
 
     const [salvando, setSalvando] = useState(false);
 
@@ -34,7 +34,10 @@ export default function AdicionarAula({ abrirModal, fecharModal }) {
             await axios.post("http://localhost:8000/api/conteudos", dados)
             formulario.reset();
             setMensagemSucesso("Conteúdo cadastrado com sucesso!")
+            setAtualizarTbl(anterior => !anterior)
         } catch (error) {
+            console.log(error.response?.status);
+            console.log(error.response?.data);
             if (error.response?.status === 422) {
                 setErro(error.response.data.errors);
             } else {

@@ -4,6 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import styles from "./SidebarPosLogin.module.css";
+import axios from "axios";
+axios.defaults.withCredentials = true;
+axios.defaults.withXSRFToken = true;
+axios.defaults.headers.common["Accept"] = "application/json";
 
 const linksPadrao = {
   aluno: [
@@ -64,6 +68,22 @@ export default function SidebarPosLogin({ perfil = "aluno", links, children }) {
     </nav>
   );
 
+  const [erro, setErro] = useState("");
+
+  async function logout() {
+
+    try {
+      await axios.post("http://localhost:8000/api/logout");
+      window.location.href = "/login";
+    } catch (erro) {
+      console.error("Erro ao realizar logout:", erro);
+      console.error(erro.response?.data);
+      setErro("Erro no logout");
+    } finally {
+
+    }
+  }
+
   return (
     <div className={styles.layoutRoot}>
       <aside className={`${styles.sidebarDesktop} d-none d-lg-flex flex-column`}>
@@ -78,7 +98,9 @@ export default function SidebarPosLogin({ perfil = "aluno", links, children }) {
 
         <div className={styles.sideFooter}>
           <Link href="/" className={styles.navItem}>Pagina inicial</Link>
-          <Link href="/login" className={styles.logoutBtn}>Sair</Link>
+          <button onClick={logout} className={styles.logoutBtn}>
+            Sair
+          </button>
         </div>
       </aside>
 
@@ -122,9 +144,9 @@ export default function SidebarPosLogin({ perfil = "aluno", links, children }) {
               <Link href="/" className={styles.navItem} onClick={() => setMenuAberto(false)}>
                 Pagina inicial
               </Link>
-              <Link href="/login" className={styles.logoutBtn} onClick={() => setMenuAberto(false)}>
+              <button onClick={logout} className={styles.logoutBtn}>
                 Sair
-              </Link>
+              </button>
             </div>
           </div>
         </div>

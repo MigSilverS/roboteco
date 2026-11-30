@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ConteudoRequest;
 use App\Models\Conteudo;
 use Illuminate\Http\Request;
 
@@ -20,9 +21,9 @@ class ConteudoController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(ConteudoRequest $request)
     {
-        $conteudo = Conteudo::create($request->all());
+        $conteudo = Conteudo::create($request->validated());
         return response()->json($conteudo);
     }
 

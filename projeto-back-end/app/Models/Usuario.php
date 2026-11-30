@@ -34,6 +34,11 @@ class Usuario extends Authenticatable
         ];
     }
 
+    public function getAuthPasswordName()
+    {
+        return 'usuSenha';
+    }
+    
     public function tipoUsuario()
     {
         return $this->belongsTo(TipoUsuario::class, 'tipId', 'tipId');

@@ -9,6 +9,7 @@ import TabelaAulas from "./TabelaAulas/TabelaAulas";
 import Calendario from "./Calendario/Calendario";
 import Duvidas from "./Duvidas/Duvidas";
 import AdicionarAula from "./AdicionarAula/AdicionarAula";
+import ProtegeRota from "@/app/components/ProtegeRota/ProtegeRota"
 
 import styles from "./paineladmin.module.css";
 
@@ -41,6 +42,7 @@ export default function PainelAdmin() {
     }
 
     const [abreModal, setModalAberto] = useState(false)
+    const [atualizarTbl, setAtualizarTbl] = useState(false);
 
     const [indicador, setIndicadores] = useState({})
     const [erro, setErro] = useState("");
@@ -98,7 +100,7 @@ export default function PainelAdmin() {
     ]
 
     return (
-        <>
+        <ProtegeRota tipoUsu={3}>
 
             <SidebarPosLogin perfil="admin" links={linksAdmin}>
 
@@ -142,7 +144,7 @@ export default function PainelAdmin() {
 
                             <hr />
 
-                            <TabelaAulas />
+                            <TabelaAulas atualizarTbl={atualizarTbl} />
 
                             <div className="position-absolute end-0 bottom-0 p-4">
                                 <button
@@ -151,7 +153,7 @@ export default function PainelAdmin() {
                                 >
                                     {icons.plus}
                                 </button>
-                                <AdicionarAula abrirModal={abreModal} fecharModal={() => setModalAberto(false)} />
+                                <AdicionarAula abrirModal={abreModal} fecharModal={() => setModalAberto(false)} setAtualizarTbl={setAtualizarTbl} />
                             </div>
                         </div>
                     </div>
@@ -179,7 +181,7 @@ export default function PainelAdmin() {
                 </div>
 
             </SidebarPosLogin>
-        </>
+        </ProtegeRota>
     )
 
 }

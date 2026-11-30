@@ -5,7 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
-class StoreEventoRequest extends FormRequest
+class ConteudoRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -23,14 +23,13 @@ class StoreEventoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'eveTitulo' => 'required|string|max:150',
-            'eveDtInicio' => 'required|date',
-            'eveDtTermino' => 'nullable|date|after_or_equal:eveDtInicio',
-            'eveDiaTodo' => 'boolean',
-            'eveCorBackground' => 'nullable|string|max:50',
-            'eveCorBorda' => 'nullable|string|max:50',
-            'eveCorTexto' => 'nullable|string|max:50',
-            'eveDescricao' => 'nullable|string|max:200',
+            'conTitulo'    => 'required|string|max:150',
+            'conDescricao' => 'nullable|string',
+            'conApostila'  => 'nullable|string|max:255',
+            'conVideo'     => 'nullable|string|max:255',
+            'catId'        => 'required|integer|exists:tblCategoriaConteudo,catId',
+            'conNivel'     => 'nullable|string|max:80',
+            'conStatus'    => 'nullable|string|max:80',
         ];
     }
 }

@@ -20,8 +20,6 @@ export default function Login() {
     // const router = useRouter();
     // const [email, setEmail] = useState("");
     // const [senha, setSenha] = useState("");
-    const [erro, setErro] = useState("");
-    const [mensagem, setMensagem] = useState({ tipo: "", texto: "" });
 
     // function handleSubmit(event) {
     //     event.preventDefault();
@@ -37,6 +35,7 @@ export default function Login() {
     //     router.push(obterRotaPorTipoUsuario(resultado.usuario.tipId));
     // }
 
+    const [erro, setErro] = useState("");
 
     async function logar(event) {
         event.preventDefault()
@@ -49,14 +48,14 @@ export default function Login() {
 
             const resposta = await axios.post("http://localhost:8000/api/login", dados);
 
-            console.log(resposta.data.usuario);
-
-            setMensagem({ tipo: "sucesso", texto: 'logado' });
+            if (resposta.data.usuario.tipId == 1) {
+                window.location.href = "/aluno/painel-do-aluno";
+            } else if (resposta.data.usuario.tipId == 3) {
+                window.location.href = "/admin/painel-admin";
+            }
 
         } catch (erro) {
-            console.error("Erro ao realizar login:", erro);
-            console.error(erro.response?.data);
-            setErro("Erro no login");
+            setErro(erro.response?.data);
         } finally {
 
         }
@@ -183,16 +182,16 @@ export default function Login() {
                                                         </div>
                                                     </div>
 
-                                                    {mensagem.texto ? (
+                                                    {erro &&
                                                         <div className="col-12">
                                                             <div
-                                                                className={`alert ${mensagem.tipo === "sucesso" ? "alert-success" : "alert-danger"} mb-0`}
+                                                                className="alert alert-danger mb-0"
                                                                 role="alert"
                                                             >
-                                                                {mensagem.texto}
+                                                                {erro.message}
                                                             </div>
                                                         </div>
-                                                    ) : null}
+                                                    }
 
                                                     <div className="col-12 d-flex justify-content-center pt-3 pt-md-4">
                                                         <button

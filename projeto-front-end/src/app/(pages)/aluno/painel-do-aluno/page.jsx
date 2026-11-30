@@ -7,6 +7,7 @@ import Nivel from "@/app/components/Nivel/Nivel";
 import Xp from "@/app/components/Xp/Xp";
 import CardInfo from "@/app/components/Cards/CardInfo/CardInfo";
 import Botao from "@/app/components/Botoes/Botao/Botao";
+import ProtegeRota from "@/app/components/ProtegeRota/ProtegeRota"
 import { CiMedal } from "react-icons/ci";
 import { IoBookOutline } from "react-icons/io5";
 import { GiMechanicalArm } from "react-icons/gi";
@@ -69,130 +70,134 @@ const conquistasRecentes = [
 
 export default function PainelDoAluno() {
     return (
-        <SidebarPosLogin perfil="aluno" >
-            <div className={styles.container}>
-                <div className="row">
-                    <div className={`col-12 col-sm-12 col-md-12 mt-5 mb-5 p-5 d-flex shadow-lg ${styles.heroPanel}`} style={{ borderRadius: "90px", background: "linear-gradient(55deg, var(--blue) 40%, #011827, #123d12)" }}>
-                        <div className={`col-6 col-sm-6 col-md-6 d-flex flex-column gap-3 ${styles.heroContent}`}>
-                            <div>
-                                <div className={`d-flex rounded justify-content-center align-items-center ${styles.streakBadge}`}>
-                                    {icons.fire}
-                                    <Texto texto="12 Dias seguidos!" classe="text-white" />
+
+        <ProtegeRota tipoUsu={1}>
+
+            <SidebarPosLogin perfil="aluno" >
+                <div className={styles.container}>
+                    <div className="row">
+                        <div className={`col-12 col-sm-12 col-md-12 mt-5 mb-5 p-5 d-flex shadow-lg ${styles.heroPanel}`} style={{ borderRadius: "90px", background: "linear-gradient(55deg, var(--blue) 40%, #011827, #123d12)" }}>
+                            <div className={`col-6 col-sm-6 col-md-6 d-flex flex-column gap-3 ${styles.heroContent}`}>
+                                <div>
+                                    <div className={`d-flex rounded justify-content-center align-items-center ${styles.streakBadge}`}>
+                                        {icons.fire}
+                                        <Texto texto="12 Dias seguidos!" classe="text-white" />
+                                    </div>
+                                </div>
+                                <div className="">
+                                    <Titulo titulo={`Olá, Pequeno Engenheiro!`} nivel={1} estilo={{ fontSize: "clamp(2rem, 7vw, 3.5rem)", color: "var(--color-primary)", lineHeight: 1.05 }} />
+                                </div>
+                                <div className="d-flex align-items-center gap-2">
+                                    {icons.medal}
+                                    <Nivel nivel={4} titulo="Mestre dos Circuitos" />
+                                </div>
+                                <div className="">
+                                    <Xp currentXP={850} maxXP={1000} />
                                 </div>
                             </div>
-                            <div className="">
-                                <Titulo titulo={`Olá, Pequeno Engenheiro!`} nivel={1} estilo={{ fontSize: "clamp(2rem, 7vw, 3.5rem)", color: "var(--color-primary)", lineHeight: 1.05 }} />
-                            </div>
-                            <div className="d-flex align-items-center gap-2">
-                                {icons.medal}
-                                <Nivel nivel={4} titulo="Mestre dos Circuitos" />
-                            </div>
-                            <div className="">
-                                <Xp currentXP={850} maxXP={1000} />
-                            </div>
-                        </div>
-                        <div className={`col-6 col-sm-6 col-md-6 d-flex flex-column gap-3 align-items-end justify-content-center ${styles.heroAside}`}>
-                            <div className={`d-flex p-4 gap-3 align-items-center ${styles.heroTrophy}`} style={{ width: "40%", borderRadius: 30, backgroundColor: "#9c9b9b65" }}>
-                                {icons.trophy}
-                                <Texto texto="5 Conquistas" classe="text-white" estilo={{ fontSize: "clamp(1.05rem, 4vw, 1.5rem)", whiteSpace: "nowrap" }} />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="row cards">
-                    <div className="col-12 col-sm-12 col-md-4">
-                        <CardInfo icone={icons.book} titulo={"Atividades Pendentes"} qntd={0} cor={"#fde68a88"} />
-                    </div>
-                    <div className="col-12 col-sm-12 col-md-4">
-                        <CardInfo icone={icons.arm} titulo={"Atividades Em Andamento"} qntd={1} cor={"#ff9a9a "} />
-                    </div>
-                    <div className="col-12 col-sm-12 col-md-4">
-                        <CardInfo icone={icons.bookcheck} titulo={"Atividades Concluídas"} qntd={4} cor={"#aafaa2 "} />
-                    </div>
-                </div>
-
-                <div className={styles.progressPanel}>
-                    <div className={styles.progressHeader}>
-                        <div className={styles.progressLabel}>
-                            <span className={styles.progressIcon}>
-                                <FiCheckCircle size={18} />
-                            </span>
-                            <span>Progresso da Missão</span>
-                        </div>
-                        <span className={styles.progressValue}>70% Concluído</span>
-                    </div>
-
-                    <div className={styles.progressMeta}>
-                        <span>Etapas: 7 de 10 completas</span>
-                        <span>+120 XP ao finalizar</span>
-                    </div>
-
-                    <div className={styles.progressBar} aria-label="Progresso da missão">
-                        <div className={styles.progressBarFill} />
-                    </div>
-
-                    <div className={styles.actionRow}>
-                        <Botao
-                            href="#"
-                            className={styles.secondaryButton}
-                            estilo={{
-                                minWidth: "270px",
-                                padding: "0.9rem 1.6rem",
-                                backgroundColor: "#e5e7eb",
-                                color: "#0f172a",
-                                border: "1px solid #d4d4d8",
-                                fontWeight: 700,
-                                justifyContent: "center"
-                            }}
-                        >
-                            <FiArrowRight size={18} />
-                            Rever Diagrama Elétrico
-                        </Botao>
-
-                        <Botao
-                            href="#"
-                            className={styles.primaryButton}
-                            estilo={{
-                                minWidth: "270px",
-                                padding: "0.9rem 1.6rem",
-                                backgroundColor: "#06263f",
-                                color: "#f8fafc",
-                                border: "1px solid #06263f",
-                                fontWeight: 700,
-                                justifyContent: "center"
-                            }}
-                        >
-                            <FiPlay size={18} />
-                            Retomar Aula &amp; Enviar Código
-                        </Botao>
-                    </div>
-                </div>
-
-                <div className={styles.questsSection}>
-                    <div className={styles.questsHeader}>
-                        <div className={styles.questsTitleWrap}>
-                            <span className={styles.questsIcon}><FiCheckCircle size={18} /></span>
-                            <Titulo titulo="Conquistas Recentes" nivel={3} estilo={{ fontSize: "2rem", color: "var(--blue)", margin: 0 }} />
-                        </div>
-                        <a href="#" className={styles.linkAll}>Ver Todas (12)</a>
-                    </div>
-
-                    <div className={styles.questsGrid}>
-                        {conquistasRecentes.map((conquista) => (
-                            <div key={conquista.titulo} className={styles.questCard}>
-                                <div className={styles.questIconWrap} style={{ backgroundColor: conquista.cor }}>
-                                    <span style={{ color: conquista.iconColor }}>{conquista.icone}</span>
+                            <div className={`col-6 col-sm-6 col-md-6 d-flex flex-column gap-3 align-items-end justify-content-center ${styles.heroAside}`}>
+                                <div className={`d-flex p-4 gap-3 align-items-center ${styles.heroTrophy}`} style={{ width: "40%", borderRadius: 30, backgroundColor: "#9c9b9b65" }}>
+                                    {icons.trophy}
+                                    <Texto texto="5 Conquistas" classe="text-white" estilo={{ fontSize: "clamp(1.05rem, 4vw, 1.5rem)", whiteSpace: "nowrap" }} />
                                 </div>
-                                <h4 className={styles.questTitle}>{conquista.titulo}</h4>
-                                <p className={styles.questDescription}>{conquista.descricao}</p>
-                                <span className={styles.questStatus}>{conquista.status}</span>
                             </div>
-                        ))}
+                        </div>
+                    </div>
+
+                    <div className="row cards">
+                        <div className="col-12 col-sm-12 col-md-4">
+                            <CardInfo icone={icons.book} titulo={"Atividades Pendentes"} qntd={0} cor={"#fde68a88"} />
+                        </div>
+                        <div className="col-12 col-sm-12 col-md-4">
+                            <CardInfo icone={icons.arm} titulo={"Atividades Em Andamento"} qntd={1} cor={"#ff9a9a "} />
+                        </div>
+                        <div className="col-12 col-sm-12 col-md-4">
+                            <CardInfo icone={icons.bookcheck} titulo={"Atividades Concluídas"} qntd={4} cor={"#aafaa2 "} />
+                        </div>
+                    </div>
+
+                    <div className={styles.progressPanel}>
+                        <div className={styles.progressHeader}>
+                            <div className={styles.progressLabel}>
+                                <span className={styles.progressIcon}>
+                                    <FiCheckCircle size={18} />
+                                </span>
+                                <span>Progresso da Missão</span>
+                            </div>
+                            <span className={styles.progressValue}>70% Concluído</span>
+                        </div>
+
+                        <div className={styles.progressMeta}>
+                            <span>Etapas: 7 de 10 completas</span>
+                            <span>+120 XP ao finalizar</span>
+                        </div>
+
+                        <div className={styles.progressBar} aria-label="Progresso da missão">
+                            <div className={styles.progressBarFill} />
+                        </div>
+
+                        <div className={styles.actionRow}>
+                            <Botao
+                                href="#"
+                                className={styles.secondaryButton}
+                                estilo={{
+                                    minWidth: "270px",
+                                    padding: "0.9rem 1.6rem",
+                                    backgroundColor: "#e5e7eb",
+                                    color: "#0f172a",
+                                    border: "1px solid #d4d4d8",
+                                    fontWeight: 700,
+                                    justifyContent: "center"
+                                }}
+                            >
+                                <FiArrowRight size={18} />
+                                Rever Diagrama Elétrico
+                            </Botao>
+
+                            <Botao
+                                href="#"
+                                className={styles.primaryButton}
+                                estilo={{
+                                    minWidth: "270px",
+                                    padding: "0.9rem 1.6rem",
+                                    backgroundColor: "#06263f",
+                                    color: "#f8fafc",
+                                    border: "1px solid #06263f",
+                                    fontWeight: 700,
+                                    justifyContent: "center"
+                                }}
+                            >
+                                <FiPlay size={18} />
+                                Retomar Aula &amp; Enviar Código
+                            </Botao>
+                        </div>
+                    </div>
+
+                    <div className={styles.questsSection}>
+                        <div className={styles.questsHeader}>
+                            <div className={styles.questsTitleWrap}>
+                                <span className={styles.questsIcon}><FiCheckCircle size={18} /></span>
+                                <Titulo titulo="Conquistas Recentes" nivel={3} estilo={{ fontSize: "2rem", color: "var(--blue)", margin: 0 }} />
+                            </div>
+                            <a href="#" className={styles.linkAll}>Ver Todas (12)</a>
+                        </div>
+
+                        <div className={styles.questsGrid}>
+                            {conquistasRecentes.map((conquista) => (
+                                <div key={conquista.titulo} className={styles.questCard}>
+                                    <div className={styles.questIconWrap} style={{ backgroundColor: conquista.cor }}>
+                                        <span style={{ color: conquista.iconColor }}>{conquista.icone}</span>
+                                    </div>
+                                    <h4 className={styles.questTitle}>{conquista.titulo}</h4>
+                                    <p className={styles.questDescription}>{conquista.descricao}</p>
+                                    <span className={styles.questStatus}>{conquista.status}</span>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 </div>
-            </div>
-            <Footer />
-        </SidebarPosLogin>
+                <Footer />
+            </SidebarPosLogin>
+        </ProtegeRota>
     )
 }

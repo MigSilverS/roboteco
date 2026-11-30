@@ -5,7 +5,7 @@ import { TiDownload } from "react-icons/ti";
 import EditarAula from "../EditarAula/EditarAula"
 import axios from "axios";
 
-export default function TabelaAulas() {
+export default function TabelaAulas({atualizarTbl}) {
 
     const [abreModal, setModalAberto] = useState(false)
     const [conteudos, setConteudos] = useState([])
@@ -31,7 +31,7 @@ export default function TabelaAulas() {
 
         buscarConteudos();
 
-    }, []);
+    }, [atualizarTbl]);
 
     function statusCor(status) {
         if (status == "Publicado") {
