@@ -74,6 +74,7 @@ export default function Perfil() {
                             <Titulo titulo="Perfil" nivel={2} estilo={{ color: "var(--blue)" }} />
                             <Texto texto="Para acessar o perfil, faça login primeiro." classe="text-muted mb-4" />
                             <div className="d-flex justify-content-center gap-3 flex-wrap">
+                                <h1>{usuario.usuNome}</h1>
                                 <Botao href="/login" texto="Ir para login" classe="btn-success" />
                                 <Botao href="/cadastro" texto="Criar conta" classe="btn-light" />
                             </div>

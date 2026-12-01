@@ -2,24 +2,28 @@ import { useEffect, useState } from "react";
 import { FaPencilAlt } from "react-icons/fa";
 import { IoEyeOutline } from "react-icons/io5";
 import { TiDownload } from "react-icons/ti";
-import EditarAula from "../EditarAula/EditarAula"
 import axios from "axios";
 
-export default function TabelaAulas({atualizarTbl}) {
+export default function TabelaAulas({ atualizarTbl }) {
 
     const [abreModal, setModalAberto] = useState(false)
     const [conteudos, setConteudos] = useState([])
+    const [pagina, setPagina] = useState(1);
+    const [ultimaPagina, setUltimaPagina] = useState(1);
     const [erro, setErro] = useState("");
 
     useEffect(() => {
 
         async function buscarConteudos() {
             try {
-                const resposta = await axios.get(
-                    "http://localhost:8000/api/conteudos"
-                );
+                const resposta = await axios.get("http://localhost:8000/api/conteudos", {
+                    params: {
+                        page: pagina
+                    }
+                })
 
-                setConteudos(resposta.data);
+                setConteudos(resposta.data.data);
+                setUltimaPagina(resposta.data.last_page);
                 setErro("");
             } catch (erro) {
                 console.error("Erro ao buscar eventos:", erro);
@@ -31,7 +35,7 @@ export default function TabelaAulas({atualizarTbl}) {
 
         buscarConteudos();
 
-    }, [atualizarTbl]);
+    }, [atualizarTbl, pagina]);
 
     function statusCor(status) {
         if (status == "Publicado") {
@@ -69,10 +73,8 @@ export default function TabelaAulas({atualizarTbl}) {
                                     <td className="p-4"><span className="rounded-5 fw-semibold px-4 py-1" style={{ backgroundColor: statusCor(conteudo.conStatus) }}>{conteudo.conStatus}</span></td>
                                     <td className="p-4 d-flex gap-3">
                                         <button className="border-0 bg-transparent" onClick={() => setModalAberto(true)}>
-                                            {/* passar o id nesse botao */}
                                             <FaPencilAlt className="" size={20} />
                                         </button>
-
 
                                         <button className="border-0 bg-transparent">
                                             <IoEyeOutline className="" size={20} />
@@ -88,7 +90,49 @@ export default function TabelaAulas({atualizarTbl}) {
                         }
                     </tbody>
                 </table>
-                <EditarAula abrirModal={abreModal} fecharModal={() => setModalAberto(false)} />
+                <nav>
+                    <ul className="pagination">
+
+                        <li className={`page-item ${pagina === 1 ? "disabled" : ""}`}>
+                            <button
+                                className="page-link"
+                                disabled={pagina === 1}
+                                onClick={() => setPagina(pagina - 1)}
+                            >
+                                Anterior
+                            </button>
+                        </li>
+
+                        {Array.from({ length: ultimaPagina }, (_, i) => (
+                            <li
+                                key={i}
+                                className="page-item"
+                            >
+                                <button
+                                    className="page-link"
+                                    style={{
+                                        backgroundColor: pagina === i + 1 ? "#02243a" : "",
+                                        color: pagina === i + 1 ? "white" : ""
+                                    }}
+                                    onClick={() => setPagina(i + 1)}
+                                >
+                                    {i + 1}
+                                </button>
+                            </li>
+                        ))}
+
+                        <li className={`page-item ${pagina === ultimaPagina ? "disabled" : ""}`}>
+                            <button
+                                className="page-link"
+                                disabled={pagina === ultimaPagina}
+                                onClick={() => setPagina(pagina + 1)}
+                            >
+                                Próxima
+                            </button>
+                        </li>
+
+                    </ul>
+                </nav>
             </div>
         </>
 

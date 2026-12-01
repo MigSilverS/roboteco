@@ -14,7 +14,7 @@ class ConteudoController extends Controller
      */
     public function index()
     {
-        $dados = Conteudo::with('categoria')->get();
+        $dados = Conteudo::with('categoria')->paginate(5);
         return response()->json($dados);
     }
 
@@ -32,7 +32,7 @@ class ConteudoController extends Controller
      */
     public function show(Conteudo $conteudo)
     {
-        //
+        return response()->json($conteudo);
     }
 
     /**
