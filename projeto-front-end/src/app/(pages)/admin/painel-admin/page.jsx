@@ -68,6 +68,8 @@ export default function PainelAdmin() {
 
     }, []);
 
+    const [pesquisa, setPesquisa] = useState("");
+
     const cardMos = [
         {
             id: 1,
@@ -78,8 +80,8 @@ export default function PainelAdmin() {
         },
         {
             id: 2,
-            descricao: "DÚVIDAS PENDENTES",
-            metrica: 4,
+            descricao: "CHAMADOS ABERTOS",
+            metrica: indicador.qtd_chamados,
             icon: <RiQuestionnaireLine className="p-2 rounded-circle" size={48} style={{ backgroundColor: "#FFDAD4" }} />,
             cores: { color: "#BB0402" },
         },
@@ -93,7 +95,7 @@ export default function PainelAdmin() {
         {
             id: 4,
             descricao: "ESCOLAS CONVENIADAS",
-            metrica: 7,
+            metrica: 0,
             icon: <BiSolidSchool className="p-2 rounded-circle border" size={48} />,
             cores: { color: "#001629" },
         }
@@ -136,7 +138,13 @@ export default function PainelAdmin() {
                                 <div className="d-flex flex-wrap gap-3">
                                     <div className="d-flex align-items-center rounded-5" style={{ backgroundColor: "#F1F3FF" }}>
                                         <CiSearch className="search-icon mx-2" size={20} />
-                                        <input type="text" className="border-0 p-2 rounded-end-5" placeholder="Buscar por título ou kit..." style={{ backgroundColor: "#F1F3FF" }} />
+                                        <input
+                                            type="text"
+                                            className="border-0 p-2 rounded-end-5"
+                                            placeholder="Buscar por título ou kit..."
+                                            style={{ backgroundColor: "#F1F3FF" }}
+                                            value={pesquisa}
+                                            onChange={(e) => setPesquisa(e.target.value)} />
                                     </div>
                                     <button className="px-4 py-2 border-0 rounded-5 fw-semibold d-flex align-items-center gap-2" style={{ backgroundColor: "#F1F3FF" }}><IoFilter /> Filtrar</button>
                                 </div>
@@ -144,7 +152,7 @@ export default function PainelAdmin() {
 
                             <hr />
 
-                            <TabelaAulas atualizarTbl={atualizarTbl} />
+                            <TabelaAulas atualizarTbl={atualizarTbl} pesquisa={pesquisa} />
 
                             <div className="position-absolute end-0 bottom-0 p-4">
                                 <button

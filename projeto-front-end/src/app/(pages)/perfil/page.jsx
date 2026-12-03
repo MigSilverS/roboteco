@@ -1,208 +1,499 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import NavBar from "@/app/components/NavBar/NavBar";
-import Footer from "@/app/components/Footer/Footer";
-import Titulo from "@/app/components/Titulo/Titulo";
-import Texto from "@/app/components/Texto/Texto";
-import Botao from "@/app/components/Botoes/Botao/Botao";
+import Link from "next/link";
+import axios from "axios";
 import {
-    atualizarUsuarioLogado,
-    obterNomeTipoUsuario,
-    obterRotaPorTipoUsuario,
-    obterUsuarioLogado,
-    sairDoSistema
-} from "@/app/dados/cadastro";
+    FiArrowLeft,
+    FiCalendar,
+    FiCamera,
+    FiLock,
+    FiMail,
+    FiPhone,
+    FiSave,
+    FiUser,
+} from "react-icons/fi";
+import SidebarPosLogin from "@/app/components/SidebarPosLogin/SidebarPosLogin";
+import styles from "./perfil.module.css";
 
-const titulosPerfil = {
-    2: "Perfil do educador",
-    3: "Perfil da equipe"
+const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+
+const api = axios.create({
+    baseURL: API,
+    withCredentials: true,
+    withXSRFToken: true,
+    headers: { Accept: "application/json" },
+});
+
+const tiposUsuario = {
+    1: { nome: "Aluno", menu: "aluno", rota: "/aluno/painel-do-aluno" },
+    2: { nome: "Educador", menu: "escola", rota: "/escola/painel-do-educador" },
+    3: { nome: "Administrador", menu: "admin", rota: "/admin/painel-admin" },
 };
+
+function criarFormulario(usuario) {
+    return {
+        usuNome: usuario.usuNome ?? "",
+        usuEmail: usuario.usuEmail ?? "",
+        usuTelefone: usuario.usuTelefone ?? "",
+        usuBio: usuario.usuBio ?? "",
+        senhaAtual: "",
+        usuSenha: "",
+        usuSenha_confirmation: "",
+    };
+}
+
+function obterMensagemErro(erro) {
+    const dados = erro.response?.data;
+    const errosValidacao = Object.values(dados?.errors ?? {}).flat();
+
+    if (errosValidacao.length > 0) return errosValidacao.join(" ");
+    if (erro.response?.status === 401) return "Sua sessão expirou. Entre novamente.";
+    if (erro.response?.status === 419) return "Sessão expirada. Entre novamente e tente salvar.";
+    if (erro.response?.status === 413) return "A imagem enviada é muito grande.";
+    if (erro.response?.status >= 500) return "O servidor encontrou um erro. Confira o Laravel e o banco de dados.";
+
+    return dados?.message ?? "Não foi possível conectar ao servidor Laravel. Verifique se ele está iniciado.";
+}
 
 export default function Perfil() {
     const router = useRouter();
+    const inputFoto = useRef(null);
+
     const [usuario, setUsuario] = useState(null);
-    const [nome, setNome] = useState("");
-    const [email, setEmail] = useState("");
-    const [novaSenha, setNovaSenha] = useState("");
-    const [mensagem, setMensagem] = useState({ tipo: "", texto: "" });
+    const [form, setForm] = useState(null);
+    const [carregando, setCarregando] = useState(true);
+    const [salvando, setSalvando] = useState(false);
+    const [mensagem, setMensagem] = useState(null);
+    const [foto, setFoto] = useState(null);
+    const [preview, setPreview] = useState(null);
+    const [removerFoto, setRemoverFoto] = useState(false);
+    const [fotoFalhou, setFotoFalhou] = useState(false);
 
     useEffect(() => {
-        const usuarioAtual = obterUsuarioLogado();
+        let componenteAtivo = true;
 
-        if (!usuarioAtual) {
+        async function carregarPerfil() {
+            try {
+                const resposta = await api.get("/api/usuario");
+                if (!componenteAtivo) return;
+
+                setUsuario(resposta.data);
+                setForm(criarFormulario(resposta.data));
+            } catch (erro) {
+                if (!componenteAtivo) return;
+
+                if (erro.response?.status === 401) {
+                    router.replace("/login");
+                } else {
+                    setMensagem({ tipo: "danger", texto: obterMensagemErro(erro) });
+                }
+            } finally {
+                if (componenteAtivo) setCarregando(false);
+            }
+        }
+
+        carregarPerfil();
+
+        return () => {
+            componenteAtivo = false;
+        };
+    }, [router]);
+
+    useEffect(() => {
+        if (!foto) {
+            setPreview(null);
+            return undefined;
+        }
+
+        const urlTemporaria = URL.createObjectURL(foto);
+        setPreview(urlTemporaria);
+
+        return () => URL.revokeObjectURL(urlTemporaria);
+    }, [foto]);
+
+    function alterarCampo(event) {
+        const { name, value } = event.target;
+        setForm((anterior) => ({ ...anterior, [name]: value }));
+    }
+
+    function selecionarFoto(event) {
+        const arquivo = event.target.files?.[0];
+        if (!arquivo) return;
+
+        const formatosPermitidos = ["image/jpeg", "image/png", "image/webp"];
+        const tamanhoMaximo = 2 * 1024 * 1024;
+
+        if (!formatosPermitidos.includes(arquivo.type) || arquivo.size > tamanhoMaximo) {
+            setMensagem({
+                tipo: "danger",
+                texto: "Escolha uma foto JPG, PNG ou WEBP de até 2 MB.",
+            });
+            event.target.value = "";
             return;
         }
 
-        setUsuario(usuarioAtual);
-        setNome(usuarioAtual.usuNome);
-        setEmail(usuarioAtual.usuEmail);
-    }, []);
+        setFoto(arquivo);
+        setRemoverFoto(false);
+        setFotoFalhou(false);
+        setMensagem(null);
+    }
 
-    function handleSalvar(event) {
+    function limparFoto() {
+        setFoto(null);
+        setRemoverFoto(true);
+        setFotoFalhou(false);
+
+        if (inputFoto.current) inputFoto.current.value = "";
+    }
+
+    function cancelarAlteracoes() {
+        if (!usuario) return;
+
+        setForm(criarFormulario(usuario));
+        setFoto(null);
+        setRemoverFoto(false);
+        setFotoFalhou(false);
+        setMensagem(null);
+
+        if (inputFoto.current) inputFoto.current.value = "";
+    }
+
+    async function salvar(event) {
         event.preventDefault();
+        setMensagem(null);
 
-        const resultado = atualizarUsuarioLogado({
-            usuNome: nome,
-            usuEmail: email,
-            usuSenha: novaSenha
-        });
-
-        if (!resultado.ok) {
-            setMensagem({ tipo: "erro", texto: resultado.mensagem });
+        if (form.usuSenha !== form.usuSenha_confirmation) {
+            setMensagem({ tipo: "danger", texto: "A confirmação da nova senha não confere." });
             return;
         }
 
-        setUsuario(resultado.usuario);
-        setNovaSenha("");
-        setMensagem({ tipo: "sucesso", texto: resultado.mensagem });
+        const dados = new FormData();
+        Object.entries(form).forEach(([chave, valor]) => dados.append(chave, valor));
+        dados.append("removerFoto", removerFoto ? "1" : "0");
+
+        if (foto) dados.append("usuFoto", foto);
+
+        setSalvando(true);
+
+        try {
+            await api.get("/sanctum/csrf-cookie");
+            const resposta = await api.post("/api/usuario/perfil", dados);
+
+            setUsuario(resposta.data.usuario);
+            setForm(criarFormulario(resposta.data.usuario));
+            setFoto(null);
+            setRemoverFoto(false);
+            setFotoFalhou(false);
+
+            if (inputFoto.current) inputFoto.current.value = "";
+
+            setMensagem({ tipo: "success", texto: resposta.data.message || "Perfil atualizado com sucesso!" });
+        } catch (erro) {
+            if (erro.response?.status === 401) {
+                router.replace("/login");
+            } else {
+                setMensagem({ tipo: "danger", texto: obterMensagemErro(erro) });
+            }
+        } finally {
+            setSalvando(false);
+        }
     }
 
-    function handleSair() {
-        sairDoSistema();
-        router.push("/login");
-    }
-
-    if (!usuario) {
+    if (carregando) {
         return (
-            <div className="d-flex flex-column min-vh-100">
-                <NavBar />
-                <main className="flex-grow-1 d-flex align-items-center justify-content-center py-5" style={{ backgroundColor: "var(--yellow-weak)" }}>
-                    <div className="container" style={{ maxWidth: "700px" }}>
-                        <div className="card border-0 shadow rounded-4 p-4 p-md-5 text-center">
-                            <Titulo titulo="Perfil" nivel={2} estilo={{ color: "var(--blue)" }} />
-                            <Texto texto="Para acessar o perfil, faça login primeiro." classe="text-muted mb-4" />
-                            <div className="d-flex justify-content-center gap-3 flex-wrap">
-                                <h1>{usuario.usuNome}</h1>
-                                <Botao href="/login" texto="Ir para login" classe="btn-success" />
-                                <Botao href="/cadastro" texto="Criar conta" classe="btn-light" />
-                            </div>
-                        </div>
-                    </div>
-                </main>
-                <Footer />
+            <div className="min-vh-100 d-flex align-items-center justify-content-center p-4">
+                <p role="status" className="text-muted mb-0">Carregando seu perfil...</p>
             </div>
         );
     }
 
-    const tipoUsuario = obterNomeTipoUsuario(usuario.tipId);
-    const rotaPainel = obterRotaPorTipoUsuario(usuario.tipId);
+    if (!usuario || !form) {
+        return (
+            <div className="min-vh-100 d-flex align-items-center justify-content-center p-4">
+                <div className="text-center" style={{ maxWidth: "520px" }}>
+                    <h1 className="h3 mb-3" style={{ color: "var(--blue)" }}>Não foi possível abrir seu perfil</h1>
+                    <p role="alert" className="text-muted mb-4">
+                        {mensagem?.texto ?? "Faça login para acessar suas informações."}
+                    </p>
+                    <Link href="/login" className="btn btn-success rounded-pill px-4">Ir para o login</Link>
+                </div>
+            </div>
+        );
+    }
+
+    const tipo = tiposUsuario[Number(usuario.tipId)] ?? {
+        nome: "Usuário",
+        menu: usuario.tipId == 3 ? 'admin' : 'aluno',
+        rota: "/",
+    };
+
+    const iniciais = form.usuNome
+        ?.trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((parte) => parte[0])
+        .join("")
+        .toUpperCase() || "U";
+
+    const fotoUrl = preview || (
+        !removerFoto && usuario.usuFoto
+            ? `${API}/api/usuario/foto?v=${encodeURIComponent(usuario.usuFoto)}`
+            : null
+    );
+
+    const dataCadastro = usuario.created_at
+        ? new Date(usuario.created_at).toLocaleDateString("pt-BR")
+        : "Não informado";
+
+    const precisaSenha = form.usuEmail !== usuario.usuEmail || Boolean(form.usuSenha)
+
+
+    const linksAdmin = [
+        { label: "Painel Admin", href: "/admin/painel-admin" },
+        { label: "Perfil", href: "/perfil" }
+    ];
 
     return (
-        <div className="d-flex flex-column min-vh-100">
-            <NavBar />
+        <SidebarPosLogin perfil={tipo.menu} links={usuario.tipId == 3 ? linksAdmin : ''}>
+            <div className={styles.pagina}>
+                <header className={styles.cabecalho}>
+                    <div>
+                        <span className={styles.sobretitulo}>MINHA CONTA</span>
+                        <h1>Meu perfil</h1>
+                        <p>Gerencie suas informações pessoais e de acesso.</p>
+                    </div>
+                    <Link href={tipo.rota} className={styles.voltar}>
+                        <FiArrowLeft /> Voltar ao painel
+                    </Link>
+                </header>
 
-            <main
-                className="flex-grow-1 d-flex align-items-center py-5"
-                style={{
-                    background: "radial-gradient(circle at top right, rgba(245, 158, 11, 0.22), transparent 28%), linear-gradient(135deg, var(--yellow-weak) 0%, #ffffff 42%, rgba(82, 122, 145, 0.18) 100%)"
-                }}
-            >
-                <div className="container py-4">
-                    <div className="row justify-content-center">
-                        <div className="col-12 col-xl-9">
-                            <div className="card border-0 shadow-lg rounded-5 overflow-hidden">
-                                <div className="row g-0">
-                                    <section className="col-12 col-lg-4 text-white d-flex" style={{ backgroundColor: "var(--blue)" }}>
-                                        <div className="w-100 d-flex flex-column p-4 p-md-5">
-                                            <span className="badge rounded-pill align-self-start mb-4 px-3 py-2" style={{ backgroundColor: "var(--yellow)", color: "var(--blue)" }}>
-                                                Meu perfil
-                                            </span>
+                <form onSubmit={salvar} className={styles.grade}>
+                    <aside className={styles.resumo}>
+                        <div className={styles.capa} />
 
-                                            <Titulo
-                                                titulo={titulosPerfil[usuario.tipId] ?? "Perfil do aluno"}
-                                                nivel={2}
-                                                estilo={{ color: "var(--yellow)", lineHeight: 1.1 }}
-                                            />
+                        <div className={styles.identidade}>
+                            <div className={styles.avatar}>
+                                {fotoUrl && !fotoFalhou ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                        src={fotoUrl}
+                                        alt={`Foto de perfil de ${form.usuNome || "usuário"}`}
+                                        onError={() => setFotoFalhou(true)}
+                                    />
+                                ) : (
+                                    <span aria-label="Iniciais do usuário">{iniciais}</span>
+                                )}
 
-                                            <Texto
-                                                texto="Edite suas informações de acesso de forma simples e rápida."
-                                                classe="text-white-50 mt-3"
-                                            />
+                                <button
+                                    type="button"
+                                    className={styles.camera}
+                                    title="Alterar foto"
+                                    aria-label="Alterar foto"
+                                    disabled={salvando}
+                                    onClick={() => inputFoto.current?.click()}
+                                >
+                                    <FiCamera size={19} />
+                                </button>
+                            </div>
 
-                                            <div className="mt-auto">
-                                                <Texto texto={`Tipo: ${tipoUsuario}`} classe="mb-1" estilo={{ color: "var(--yellow)" }} />
-                                                <Texto texto={`ID: ${usuario.usuId}`} classe="mb-0" estilo={{ color: "#e5e7eb" }} />
-                                            </div>
-                                        </div>
-                                    </section>
+                            <input
+                                ref={inputFoto}
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={selecionarFoto}
+                                hidden
+                                disabled={salvando}
+                            />
 
-                                    <section className="col-12 col-lg-8 p-4 p-md-5 bg-body-tertiary">
-                                        <form className="row g-3" onSubmit={handleSalvar}>
-                                            <div className="col-12">
-                                                <label htmlFor="perfil-nome" className="form-label fw-semibold text-dark">
-                                                    Nome
-                                                </label>
-                                                <input
-                                                    id="perfil-nome"
-                                                    type="text"
-                                                    className="form-control"
-                                                    value={nome}
-                                                    onChange={(event) => setNome(event.target.value)}
-                                                />
-                                            </div>
+                            <h2>{form.usuNome || "Seu nome"}</h2>
+                            <p className={styles.email}>{form.usuEmail}</p>
+                            <span className={styles.tipo}>{tipo.nome}</span>
 
-                                            <div className="col-12">
-                                                <label htmlFor="perfil-email" className="form-label fw-semibold text-dark">
-                                                    E-mail
-                                                </label>
-                                                <input
-                                                    id="perfil-email"
-                                                    type="email"
-                                                    className="form-control"
-                                                    value={email}
-                                                    onChange={(event) => setEmail(event.target.value)}
-                                                />
-                                            </div>
+                            <div className={styles.acoesFoto}>
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-secondary btn-sm"
+                                    disabled={salvando}
+                                    onClick={() => inputFoto.current?.click()}
+                                >
+                                    Alterar foto
+                                </button>
 
-                                            <div className="col-12">
-                                                <label htmlFor="perfil-senha" className="form-label fw-semibold text-dark">
-                                                    Nova senha (opcional)
-                                                </label>
-                                                <input
-                                                    id="perfil-senha"
-                                                    type="password"
-                                                    className="form-control"
-                                                    placeholder="Digite apenas se quiser alterar"
-                                                    value={novaSenha}
-                                                    onChange={(event) => setNovaSenha(event.target.value)}
-                                                />
-                                            </div>
+                                {(foto || (!removerFoto && usuario.usuFoto)) && (
+                                    <button
+                                        type="button"
+                                        className="btn btn-sm text-danger"
+                                        disabled={salvando}
+                                        onClick={limparFoto}
+                                    >
+                                        Remover
+                                    </button>
+                                )}
+                            </div>
 
-                                            {mensagem.texto ? (
-                                                <div className="col-12">
-                                                    <div className={`alert ${mensagem.tipo === "sucesso" ? "alert-success" : "alert-danger"} mb-0`} role="alert">
-                                                        {mensagem.texto}
-                                                    </div>
-                                                </div>
-                                            ) : null}
+                            <small className="text-muted">JPG, PNG ou WEBP · até 2 MB</small>
+                        </div>
 
-                                            <div className="col-12 d-flex gap-2 flex-wrap pt-3">
-                                                <button type="submit" className="btn btn-success rounded-pill px-4 fw-semibold shadow-sm">
-                                                    Salvar alterações
-                                                </button>
-
-                                                <Botao href={rotaPainel} texto="Voltar ao painel" classe="btn-light" />
-
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-outline-danger rounded-pill px-4 fw-semibold"
-                                                    onClick={handleSair}
-                                                >
-                                                    Sair da conta
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </section>
-                                </div>
+                        <div className={styles.detalhes}>
+                            <div>
+                                <FiUser />
+                                <span>
+                                    <small>ID do usuário</small>
+                                    <strong>#{usuario.usuId}</strong>
+                                </span>
+                            </div>
+                            <div>
+                                <FiCalendar />
+                                <span>
+                                    <small>Membro desde</small>
+                                    <strong>{dataCadastro}</strong>
+                                </span>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </main>
+                    </aside>
 
-            <Footer />
-        </div>
+                    <div className={styles.formulario}>
+                        <section className={styles.cartao}>
+                            <h2><FiUser /> Informações pessoais</h2>
+                            <p>Atualize os dados associados à sua conta.</p>
+
+                            <fieldset disabled={salvando} className={styles.campos}>
+                                <div className={styles.largo}>
+                                    <label htmlFor="usuNome">Nome completo</label>
+                                    <input
+                                        className="form-control"
+                                        id="usuNome"
+                                        name="usuNome"
+                                        value={form.usuNome}
+                                        onChange={alterarCampo}
+                                        required
+                                        maxLength={255}
+                                        autoComplete="name"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label htmlFor="usuEmail"><FiMail /> E-mail</label>
+                                    <input
+                                        className="form-control"
+                                        id="usuEmail"
+                                        type="email"
+                                        name="usuEmail"
+                                        value={form.usuEmail}
+                                        onChange={alterarCampo}
+                                        required
+                                        maxLength={255}
+                                        autoComplete="email"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label htmlFor="usuTelefone"><FiPhone /> Telefone (opcional)</label>
+                                    <input
+                                        className="form-control"
+                                        id="usuTelefone"
+                                        type="tel"
+                                        name="usuTelefone"
+                                        value={form.usuTelefone}
+                                        onChange={alterarCampo}
+                                        maxLength={30}
+                                        autoComplete="tel"
+                                        placeholder="(00) 00000-0000"
+                                    />
+                                </div>
+
+                                <div className={styles.largo}>
+                                    <label htmlFor="usuBio">Sobre mim (opcional)</label>
+                                    <textarea
+                                        className="form-control"
+                                        id="usuBio"
+                                        name="usuBio"
+                                        value={form.usuBio}
+                                        onChange={alterarCampo}
+                                        maxLength={500}
+                                        rows={4}
+                                        placeholder="Conte um pouco sobre você e seus interesses."
+                                    />
+                                    <small className={styles.contador}>{form.usuBio.length}/500</small>
+                                </div>
+                            </fieldset>
+                        </section>
+
+                        <section className={styles.cartao}>
+                            <h2><FiLock /> Segurança da conta</h2>
+                            <p>Informe a senha atual somente se for alterar o e-mail ou a senha.</p>
+
+                            <fieldset disabled={salvando} className={styles.campos}>
+                                <div className={styles.largo}>
+                                    <label htmlFor="senhaAtual">Senha atual</label>
+                                    <input
+                                        className="form-control"
+                                        id="senhaAtual"
+                                        type="password"
+                                        name="senhaAtual"
+                                        value={form.senhaAtual}
+                                        onChange={alterarCampo}
+                                        autoComplete="current-password"
+                                        required={precisaSenha}
+                                    />
+                                </div>
+
+                                <div>
+                                    <label htmlFor="usuSenha">Nova senha (opcional)</label>
+                                    <input
+                                        className="form-control"
+                                        id="usuSenha"
+                                        type="password"
+                                        name="usuSenha"
+                                        value={form.usuSenha}
+                                        onChange={alterarCampo}
+                                        minLength={8}
+                                        maxLength={72}
+                                        autoComplete="new-password"
+                                        placeholder="Pelo menos 8 caracteres"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label htmlFor="usuSenha_confirmation">Confirmar nova senha</label>
+                                    <input
+                                        className="form-control"
+                                        id="usuSenha_confirmation"
+                                        type="password"
+                                        name="usuSenha_confirmation"
+                                        value={form.usuSenha_confirmation}
+                                        onChange={alterarCampo}
+                                        autoComplete="new-password"
+                                        required={Boolean(form.usuSenha)}
+                                    />
+                                </div>
+                            </fieldset>
+                        </section>
+
+                        {mensagem && (
+                            <div role="alert" className={`alert alert-${mensagem.tipo} mb-0`}>
+                                {mensagem.texto}
+                            </div>
+                        )}
+
+                        <div className={styles.rodape}>
+                            <button
+                                type="button"
+                                className="btn btn-light border"
+                                disabled={salvando}
+                                onClick={cancelarAlteracoes}
+                            >
+                                Cancelar alterações
+                            </button>
+                            <button type="submit" className={styles.salvar} disabled={salvando}>
+                                <FiSave /> {salvando ? "Salvando..." : "Salvar alterações"}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </SidebarPosLogin>
     );
 }

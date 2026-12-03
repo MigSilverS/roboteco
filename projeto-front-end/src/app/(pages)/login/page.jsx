@@ -223,7 +223,7 @@ export default function Login() {
                 </div>
             </main>
 
-            <Footer />
+            {/* <Footer /> */}
         </div>
     );
 }

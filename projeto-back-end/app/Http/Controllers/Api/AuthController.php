@@ -3,12 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-
 use App\Http\Requests\CadastroRequest;
 use App\Models\Usuario;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
@@ -41,7 +39,7 @@ class AuthController extends Controller
         $dados = $request->validated();
 
         $usuario = Usuario::create([
-            'usuName' => $dados['usuNome'],
+            'usuNome' => $dados['usuNome'],
             'usuEmail' => $dados['usuEmail'],
             'usuSenha' => bcrypt($dados['usuSenha']),
             'tipId' => $dados['tipId']

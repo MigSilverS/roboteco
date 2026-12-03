@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('tblStatusChamados', function (Blueprint $table) {
+        Schema::create('tblStatusChamado', function (Blueprint $table) {
             $table->id('staId');
             $table->string('staDescricao', 150);
             $table->timestamps();
@@ -23,6 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('tblStatusChamados');
+        Schema::dropIfExists('tblStatusChamado');
     }
 };

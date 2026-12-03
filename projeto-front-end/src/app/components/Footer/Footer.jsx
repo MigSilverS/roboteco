@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Botao from "../Botoes/Botao/Botao";
+import logo from "@/app/images/roboteco_logo_site.png";
 import styles from "./Footer.module.css";
 
 export default function Footer() {
@@ -37,8 +39,15 @@ export default function Footer() {
                 <div className="d-flex justify-content-md-around justify-content-center align-items-center flex-wrap">
 
                     <div className="d-flex justify-content-center align-items-center flex-wrap gap-3 p-2">
-                        <span className="fs-5">
-                            Robot<span style={{ color: "var(--red)" }}>eco.</span>
+                        <Image
+                            src={logo}
+                            alt="Logo Roboteco"
+                            height={35}
+                            style={{ width: "auto" }}
+                            priority
+                        />
+                        <span className="fs-5 fw-semibold">
+                            <span style={{ color: "var(--red)" }}>Robo</span><span style={{ color: "var(--blue)" }}>teco.</span>
                         </span>
                         <span className="border-3 px-3 border-start">© 2026 Roboteco. Construindo o futuro, um bloco por vez.</span>
                     </div>

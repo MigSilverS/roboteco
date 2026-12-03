@@ -32,6 +32,7 @@ class ConteudoController extends Controller
      */
     public function show(Conteudo $conteudo)
     {
+        $conteudo->load('categoria');
         return response()->json($conteudo);
     }
 

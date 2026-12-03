@@ -73,7 +73,7 @@ export default function PainelDoAluno() {
 
         <ProtegeRota tipoUsu={1}>
 
-            <SidebarPosLogin perfil="aluno" >
+            <SidebarPosLogin perfil="aluno">
                 <div className={styles.container}>
                     <div className="row">
                         <div className={`col-12 col-sm-12 col-md-12 mt-5 mb-5 p-5 d-flex shadow-lg ${styles.heroPanel}`} style={{ borderRadius: "90px", background: "linear-gradient(55deg, var(--blue) 40%, #011827, #123d12)" }}>

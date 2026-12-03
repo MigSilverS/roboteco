@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
-import { FaPencilAlt } from "react-icons/fa";
-import { IoEyeOutline } from "react-icons/io5";
-import { TiDownload } from "react-icons/ti";
 import axios from "axios";
+import Link from "next/link";
 
-export default function TabelaAulas({ atualizarTbl }) {
+export default function TabelaAulas({ atualizarTbl, pesquisa = "" }) {
 
     const [abreModal, setModalAberto] = useState(false)
     const [conteudos, setConteudos] = useState([])
@@ -45,10 +43,15 @@ export default function TabelaAulas({ atualizarTbl }) {
         }
     }
 
+    const conteudosFilter = conteudos.filter((conteudo) =>
+        conteudo.conTitulo?.toLowerCase().includes(pesquisa.toLowerCase()) ||
+        conteudo.categoria.catDescricao?.toLowerCase().includes(pesquisa.toLowerCase())
+    );
+
     return (
 
         <>
-            <div className="table-responsive">
+            <div className="table-responsive pb-3">
                 <table className="table table-borderless">
                     <thead className="rounded-5">
                         <tr>
@@ -61,78 +64,95 @@ export default function TabelaAulas({ atualizarTbl }) {
                     </thead>
 
                     <tbody>
-                        {
-                            conteudos.map((conteudo) => (
-                                <tr key={conteudo.conId}>
-                                    <td className="p-4 fw-semibold fs-6 d-flex flex-column">
-                                        Missão {conteudo.conId}: {conteudo.conTitulo}
-                                        <span className="text-body-secondary" style={{ fontSize: "0.8em" }}>Atualizado em: {new Date(conteudo.updated_at).toLocaleDateString("pt-BR")}</span>
-                                    </td>
-                                    <td className="p-4">{conteudo.categoria.catDescricao}</td>
-                                    <td className="p-4">{conteudo.conNivel}</td>
-                                    <td className="p-4"><span className="rounded-5 fw-semibold px-4 py-1" style={{ backgroundColor: statusCor(conteudo.conStatus) }}>{conteudo.conStatus}</span></td>
-                                    <td className="p-4 d-flex gap-3">
-                                        <button className="border-0 bg-transparent" onClick={() => setModalAberto(true)}>
+                        {conteudosFilter.length > 0 ? (
+                                conteudosFilter.map((conteudo) => (
+                                    <tr key={conteudo.conId}>
+                                        <td className="p-4 fw-semibold fs-6 d-flex flex-column">
+                                            Missão {conteudo.conId}: {conteudo.conTitulo}
+                                            <span className="text-body-secondary" style={{ fontSize: "0.8em" }}>Atualizado em: {new Date(conteudo.updated_at).toLocaleDateString("pt-BR")}</span>
+                                        </td>
+                                        <td className="p-4">{conteudo.categoria.catDescricao}</td>
+                                        <td className="p-4">{conteudo.conNivel}</td>
+                                        <td className="p-4"><span className="rounded-5 fw-semibold px-4 py-1" style={{ backgroundColor: statusCor(conteudo.conStatus) }}>{conteudo.conStatus}</span></td>
+                                        <td className="p-4 d-flex gap-3">
+
+                                            <Link
+                                                href={`/admin/detalhe-conteudo/${conteudo.conId}`}
+                                                className="border-0 bg-transparent"
+                                                title="Detalhes"
+                                            >
+                                                Detalhes
+                                            </Link>
+
+                                            {/* <button className="border-0 bg-transparent" onClick={() => setModalAberto(true)}>
                                             <FaPencilAlt className="" size={20} />
                                         </button>
-
                                         <button className="border-0 bg-transparent">
                                             <IoEyeOutline className="" size={20} />
                                         </button>
 
                                         <button className="border-0 bg-transparent">
                                             <TiDownload className="" size={20} />
-                                        </button>
-                                    </td>
-                                </tr>
+                                        </button> */}
+                                        </td>
+                                    </tr>
 
-                            ))
-                        }
+                                ))
+                            
+                        ) : (
+                            <tr>
+                                <td colSpan={5} className="text-center text-muted py-4">
+                                    Nenhuma aula encontrada.
+                                </td>
+                            </tr>
+                        )}
                     </tbody>
                 </table>
-                <nav>
-                    <ul className="pagination">
+                <div className="position-absolute bottom-0 py-2 px-4">
+                    <nav>
+                        <ul className="pagination">
 
-                        <li className={`page-item ${pagina === 1 ? "disabled" : ""}`}>
-                            <button
-                                className="page-link"
-                                disabled={pagina === 1}
-                                onClick={() => setPagina(pagina - 1)}
-                            >
-                                Anterior
-                            </button>
-                        </li>
-
-                        {Array.from({ length: ultimaPagina }, (_, i) => (
-                            <li
-                                key={i}
-                                className="page-item"
-                            >
+                            <li className={`page-item ${pagina === 1 ? "disabled" : ""}`}>
                                 <button
                                     className="page-link"
-                                    style={{
-                                        backgroundColor: pagina === i + 1 ? "#02243a" : "",
-                                        color: pagina === i + 1 ? "white" : ""
-                                    }}
-                                    onClick={() => setPagina(i + 1)}
+                                    disabled={pagina === 1}
+                                    onClick={() => setPagina(pagina - 1)}
                                 >
-                                    {i + 1}
+                                    Anterior
                                 </button>
                             </li>
-                        ))}
 
-                        <li className={`page-item ${pagina === ultimaPagina ? "disabled" : ""}`}>
-                            <button
-                                className="page-link"
-                                disabled={pagina === ultimaPagina}
-                                onClick={() => setPagina(pagina + 1)}
-                            >
-                                Próxima
-                            </button>
-                        </li>
+                            {Array.from({ length: ultimaPagina }, (_, i) => (
+                                <li
+                                    key={i}
+                                    className="page-item"
+                                >
+                                    <button
+                                        className="page-link"
+                                        style={{
+                                            backgroundColor: pagina === i + 1 ? "#02243a" : "",
+                                            color: pagina === i + 1 ? "white" : ""
+                                        }}
+                                        onClick={() => setPagina(i + 1)}
+                                    >
+                                        {i + 1}
+                                    </button>
+                                </li>
+                            ))}
 
-                    </ul>
-                </nav>
+                            <li className={`page-item ${pagina === ultimaPagina ? "disabled" : ""}`}>
+                                <button
+                                    className="page-link"
+                                    disabled={pagina === ultimaPagina}
+                                    onClick={() => setPagina(pagina + 1)}
+                                >
+                                    Próxima
+                                </button>
+                            </li>
+
+                        </ul>
+                    </nav>
+                </div>
             </div>
         </>
 

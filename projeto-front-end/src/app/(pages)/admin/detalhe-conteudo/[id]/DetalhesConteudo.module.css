@@ -1,0 +1,287 @@
+.pagina {
+    --azul-escuro: #08253d;
+    --azul-link: #194ad8;
+    --borda: #dce3ed;
+    --texto-secundario: #53657c;
+
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 100vh;
+    padding: clamp(18px, 2.5vw, 36px);
+    color: var(--azul-escuro);
+    background:
+        radial-gradient(ellipse at 100% 86%, #ded5f8 0%, transparent 38%),
+        radial-gradient(ellipse at 65% 100%, #d6edf4 0%, transparent 32%),
+        #f4f5f9;
+}
+
+.pagina *,
+.pagina *::before,
+.pagina *::after {
+    box-sizing: border-box;
+}
+
+.acaoTexto {
+    color: var(--azul-link);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 14px;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: black;
+}
+
+.cabecalho,
+.acoes,
+.metadados,
+.resumo,
+.topoCard,
+.rodapeAnexos {
+    display: flex;
+    align-items: center;
+}
+
+.cabecalho,
+.topoCard,
+.rodapeAnexos {
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.cabecalho {
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.cabecalho h1 {
+    margin: 7px 0 0;
+    color: var(--azul-escuro);
+    font-size: clamp(1.35rem, 2vw, 2rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.metadados,
+.resumo,
+.acoes {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.metadados {
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+}
+
+.resumo {
+    gap: 0;
+}
+
+.resumo span + span::before {
+    content: "·";
+    margin: 0 4px;
+}
+
+.status {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.botao,
+.botaoEscuro,
+.botaoRascunho {
+    display: flex;
+    align-items: center;
+    gap: 5;
+    padding: 9px 15px;
+    border: 1px solid #c7d3e1;
+    border-radius: 8px;
+    background: white;
+    color: var(--azul-escuro);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.grade {
+    display: grid;
+    grid-template-columns: minmax(0, 2.08fr) minmax(210px, 1fr);
+    gap: 18px;
+}
+
+.coluna {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.card {
+    min-width: 0;
+    padding: clamp(16px, 1.8vw, 24px);
+    border-radius: 15px;
+    background: rgb(255 255 255 / 88%);
+    box-shadow: 0 1px 2px rgb(8 37 61 / 5%);
+}
+
+.topoCard {
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.topoCard h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.acaoTexto {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+}
+
+.pagina button:disabled {
+    cursor: default;
+    opacity: 1;
+}
+
+.video {
+    display: grid;
+    aspect-ratio: 16 / 9;
+    place-items: center;
+    border-radius: 9px;
+    background: #D3D3D3;
+}
+
+.play {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 50%;
+    background: #ffd02f;
+}
+
+.play::after {
+    content: "";
+    margin-left: 4px;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    border-left: 15px solid var(--azul-escuro);
+}
+
+.miniaturas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.miniaturas > div {
+    min-height: 66px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: #fafbfd;
+}
+
+.ficha,
+.controle {
+    margin: 0;
+}
+
+.ficha dd,
+.controle dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ficha {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--borda);
+}
+
+.ficha dt {
+    margin-bottom: 4px;
+    color: var(--texto-secundario);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.ficha dd {
+    font-size: 0.88rem;
+}
+
+.espacoAnexos {
+    min-height: 164px;
+}
+
+.rodapeAnexos {
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--borda);
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+}
+
+.rodapeAnexos button {
+    font-size: inherit;
+}
+
+.controle > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 0;
+    font-size: 0.78rem;
+}
+
+.controle > div + div {
+    border-top: 1px solid var(--borda);
+}
+
+.controle dt {
+    color: var(--texto-secundario);
+    font-weight: 400;
+}
+
+.controle dd {
+    text-align: right;
+}
+
+.botaoRascunho {
+    width: 100%;
+    margin-top: 8px;
+    background: transparent;
+}
+
+@media (max-width: 760px) {
+    .grade {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .espacoAnexos {
+        min-height: 70px;
+    }
+}
+
+@media (max-width: 480px) {
+    .ficha {
+        grid-template-columns: 1fr;
+    }
+}

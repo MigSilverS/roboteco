@@ -26,6 +26,7 @@ class Usuario extends Authenticatable
      *
      * @return array<string, string>
      */
+
     protected function casts(): array
     {
         return [
@@ -38,7 +39,7 @@ class Usuario extends Authenticatable
     {
         return 'usuSenha';
     }
-    
+
     public function tipoUsuario()
     {
         return $this->belongsTo(TipoUsuario::class, 'tipId', 'tipId');

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import logo from "@/app/images/roboteco_logo_site.png";
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import styles from "./SidebarPosLogin.module.css";
@@ -88,9 +90,18 @@ export default function SidebarPosLogin({ perfil = "aluno", links, children }) {
     <div className={styles.layoutRoot}>
       <aside className={`${styles.sidebarDesktop} d-none d-lg-flex flex-column`}>
         <div className={styles.brand}>
-          <h2 className={styles.brandTitle}>
-            Robot<span style={{ color: "var(--red)" }}>eco.</span>
-          </h2>
+          <div className="d-flex align-items-center gap-2 text-center">
+            <Image
+              src={logo}
+              alt="Logo Roboteco"
+              height={60}
+              style={{ width: "auto" }}
+              priority
+            />
+            <h2 className={styles.brandTitle}>
+              Robo<span style={{ color: "var(--red)" }}>teco.</span>
+            </h2>
+          </div>
           <span className={styles.brandBadge}>{tituloPerfil}</span>
         </div>
 
@@ -106,9 +117,19 @@ export default function SidebarPosLogin({ perfil = "aluno", links, children }) {
 
       <main className={styles.mainArea}>
         <div className={`${styles.mobileTopbar} d-lg-none d-flex align-items-center justify-content-between`}>
-          <h2 className={styles.mobileBrand}>
-            Robot<span style={{ color: "var(--red)" }}>eco.</span>
-          </h2>
+          <div className="d-flex align-items-center gap-2 text-center">
+            <Image
+              src={logo}
+              alt="Logo Roboteco"
+              height={40}
+              style={{ width: "auto" }}
+              priority
+            />
+            <h2 className={styles.mobileBrand} style={{ color: "white" }}>
+              Robo<span style={{ color: "var(--red)" }}>teco.</span>
+            </h2>
+          </div>
+
           <button
             type="button"
             className={`btn btn-light ${styles.mobileMenuBtn}`}
