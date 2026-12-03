@@ -20,6 +20,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 });
 
+Route::post('/register', [AuthController::class, 'register'])
+    ->middleware('throttle:5,1');
 
 Route::apiResource('admin', AdminController::class);
 

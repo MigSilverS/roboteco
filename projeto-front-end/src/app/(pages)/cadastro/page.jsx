@@ -8,7 +8,11 @@ import Titulo from "@/app/components/Titulo/Titulo";
 import Texto from "@/app/components/Texto/Texto";
 import Botao from "@/app/components/Botoes/Botao/Botao";
 import img from "@/app/images/image.png";
-import { cadastrarUsuario } from "@/app/dados/cadastro";
+import axios from "axios";
+
+axios.defaults.withCredentials = true;
+axios.defaults.withXSRFToken = true;
+axios.defaults.headers.common["Accept"] = "application/json";
 
 export default function Cadastro() {
     const [tipoCadastro, setTipoCadastro] = useState("aluno");
@@ -28,7 +32,7 @@ export default function Cadastro() {
         setAceitouTermos(false);
     }
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
 
         if (!nome.trim() || !email.trim() || !senha.trim()) {
@@ -46,20 +50,42 @@ export default function Cadastro() {
             return;
         }
 
-        const resultado = cadastrarUsuario({
-            usuNome: nome,
-            usuEmail: email,
-            usuSenha: senha,
-            tipId: isAluno ? 1 : 2
-        });
+        try {
+            await axios.get("http://localhost:8000/sanctum/csrf-cookie");
 
-        if (!resultado.ok) {
-            setMensagem({ tipo: "erro", texto: resultado.mensagem });
+            const resposta = await axios.post("http://localhost:8000/api/register", {
+                usuNome: nome.trim(),
+                usuEmail: email.trim(),
+                usuSenha: senha,
+                usuSenha_confirmation: confirmacaoSenha,
+                tipId: isAluno ? 1 : 2
+            });
+
+            setMensagem({
+                tipo: "sucesso",
+                texto: `${resposta.data?.message ?? "Cadastro realizado com sucesso!"} Faça login para continuar.`
+            });
+            limparFormulario();
             return;
-        }
+        } catch (erro) {
+            if (erro.response?.status === 422) {
+                const erros = erro.response?.data?.errors;
+                const primeiraMensagem = erros
+                    ? Object.values(erros)[0]?.[0]
+                    : erro.response?.data?.message;
 
-        setMensagem({ tipo: "sucesso", texto: `${resultado.mensagem} Faça login para continuar.` });
-        limparFormulario();
+                setMensagem({
+                    tipo: "erro",
+                    texto: primeiraMensagem ?? "Dados inválidos. Verifique as informações preenchidas."
+                });
+                return;
+            }
+
+            setMensagem({
+                tipo: "erro",
+                texto: erro.response?.data?.message ?? "Não foi possível concluir o cadastro agora."
+            });
+        }
     }
 
     return (

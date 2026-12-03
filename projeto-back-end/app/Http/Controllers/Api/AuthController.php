@@ -7,6 +7,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+use App\Http\Requests\CadastroRequest;
+use App\Models\Usuario;
+
 class AuthController extends Controller
 {
     public function login(Request $request)
@@ -31,6 +34,23 @@ class AuthController extends Controller
             'message' => 'Login realizado com sucesso!',
             'usuario' => Auth::user()
         ], 200);
+    }
+
+    public function register(CadastroRequest $request)
+    {
+        $dados = $request->validated();
+
+        $usuario = Usuario::create([
+            'usuName' => $dados['usuNome'],
+            'usuEmail' => $dados['usuEmail'],
+            'usuSenha' => bcrypt($dados['usuSenha']),
+            'tipId' => $dados['tipId']
+        ]);
+
+        return response()->json([
+            'message' => 'Usuário registrado com sucesso!',
+            'usuario' => $usuario
+        ], 201);
     }
 
     public function logout(Request $request)
