@@ -14,7 +14,10 @@ class ConteudoController extends Controller
      */
     public function index()
     {
-        $dados = Conteudo::with('categoria')->paginate(5);
+        $porPagina = (int) request()->query('per_page', 5);
+        $porPagina = $porPagina > 0 ? min($porPagina, 100) : 5;
+
+        $dados = Conteudo::with('categoria')->paginate($porPagina);
         return response()->json($dados);
     }
 

@@ -1,22 +1,68 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { FiArrowLeft, FiBookOpen, FiCheckCircle, FiClock, FiPaperclip, FiFileText } from "react-icons/fi";
 import SidebarPosLogin from "@/app/components/SidebarPosLogin/SidebarPosLogin";
 import Footer from "@/app/components/Footer/Footer";
 import Botao from "@/app/components/Botoes/Botao/Botao";
-import { conteudos } from "@/app/dados/conteudos";
+import axios from "axios";
 import styles from "./conteudo.module.css";
 
 export default function Conteudo({ params }) {
     const { id } = use(params);
     const [arquivos, setArquivos] = useState([]);
-    const conteudo = Object.hasOwn(conteudos, id) ? conteudos[id] : null;
+    const [conteudo, setConteudo] = useState(null);
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState("");
 
-    if (!conteudo) {
-        notFound();
+    useEffect(() => {
+        async function buscarConteudo() {
+            try {
+                setCarregando(true);
+                setErro("");
+
+                const resposta = await axios.get(`http://localhost:8000/api/conteudos/${id}`);
+                setConteudo(resposta.data ?? null);
+            } catch (error) {
+                if (error.response?.status === 404) {
+                    setErro("Conteúdo não encontrado.");
+                } else {
+                    setErro(error.response?.data?.message ?? "Não foi possível carregar o conteúdo.");
+                }
+            } finally {
+                setCarregando(false);
+            }
+        }
+
+        if (id) {
+            buscarConteudo();
+        }
+    }, [id]);
+
+    if (carregando) {
+        return (
+            <SidebarPosLogin perfil="aluno">
+                <div className={styles.container}>
+                    <p>Carregando conteúdo...</p>
+                </div>
+                <Footer />
+            </SidebarPosLogin>
+        );
+    }
+
+    if (erro || !conteudo) {
+        return (
+            <SidebarPosLogin perfil="aluno">
+                <div className={styles.container}>
+                    <Link href="/aluno/conteudos" className={styles.voltar}>
+                        <FiArrowLeft aria-hidden="true" /> Voltar para conteúdos
+                    </Link>
+                    <div className="alert alert-danger mt-3">{erro || "Conteúdo não encontrado."}</div>
+                </div>
+                <Footer />
+            </SidebarPosLogin>
+        );
     }
 
     return (
@@ -27,33 +73,33 @@ export default function Conteudo({ params }) {
                 </Link>
 
                 <header className={styles.cabecalho}>
-                    <span className={styles.categoria}>{conteudo.categoria} · {conteudo.nivel}</span>
-                    <h1>{conteudo.titulo}</h1>
-                    <p>{conteudo.descricao}</p>
+                    <span className={styles.categoria}>{conteudo.categoria?.catDescricao ?? "Sem categoria"} · {conteudo.conNivel ?? "Geral"}</span>
+                    <h1>{conteudo.conTitulo}</h1>
+                    <p>{conteudo.conDescricao}</p>
                     <div className={styles.metadados}>
-                        <span><FiClock aria-hidden="true" /> {conteudo.tempo} de leitura</span>
-                        <span><FiBookOpen aria-hidden="true" /> Texto e atividade</span>
+                        <span><FiClock aria-hidden="true" /> Leitura guiada</span>
+                        <span><FiBookOpen aria-hidden="true" /> Texto e prática</span>
                     </div>
                 </header>
 
                 <div className={styles.layout}>
                     <article className={styles.aula} aria-label="Material da aula">
-                        {conteudo.secoes.map((secao, indice) => (
-                            <section key={secao.titulo} id={`etapa-${indice + 1}`} className={styles.secao}>
-                                <span className={styles.numero}>0{indice + 1}</span>
-                                <h2>{secao.titulo}</h2>
-                                <p>{secao.texto}</p>
-                            </section>
-                        ))}
+                        <section id="etapa-1" className={styles.secao}>
+                            <span className={styles.numero}>01</span>
+                            <h2>Explicação da aula</h2>
+                            <p>{conteudo.conDescricao}</p>
+                        </section>
 
                         <section id="atividade" className={styles.atividade}>
                             <span className={styles.categoria}>Sua vez de criar</span>
-                            <h2>{conteudo.atividade.titulo}</h2>
-                            <p>{conteudo.atividade.descricao}</p>
+                            <h2>Prática da aula</h2>
+                            <p>Use esse conteúdo como base e envie sua atividade para correção.</p>
                             <ol>
-                                {conteudo.atividade.passos.map((passo) => <li key={passo}>{passo}</li>)}
+                                <li>Leia o conteúdo completo.</li>
+                                <li>Prepare sua resposta ou material prático.</li>
+                                <li>Anexe os arquivos abaixo para avaliação.</li>
                             </ol>
-                            <p className="fw-bold">{conteudo.atividade.pergunta}</p>
+                            <p className="fw-bold">O que você aprendeu com este conteúdo?</p>
                             <div className={styles.anexo}>
                                 <label htmlFor="anexo-atividade" className={styles.anexoTitulo}>
                                     <FiPaperclip aria-hidden="true" /> Anexar atividade
@@ -84,22 +130,20 @@ export default function Conteudo({ params }) {
                         <section className={styles.cartao}>
                             <h2>O que você vai aprender</h2>
                             <ul className={styles.objetivos}>
-                                {conteudo.objetivos.map((objetivo) => (
-                                    <li key={objetivo}><FiCheckCircle aria-hidden="true" /><span>{objetivo}</span></li>
-                                ))}
+                                <li><FiCheckCircle aria-hidden="true" /><span>Entender os conceitos principais da aula.</span></li>
+                                <li><FiCheckCircle aria-hidden="true" /><span>Aplicar o conteúdo em uma atividade prática.</span></li>
+                                <li><FiCheckCircle aria-hidden="true" /><span>Registrar e enviar sua produção para avaliação.</span></li>
                             </ul>
                             <hr />
                             <nav aria-label="Nesta aula">
                                 <h3>Nesta aula</h3>
-                                {conteudo.secoes.map((secao, indice) => (
-                                    <a key={secao.titulo} href={`#etapa-${indice + 1}`}>{indice + 1}. {secao.titulo}</a>
-                                ))}
-                                <a href="#atividade">4. Hora de praticar</a>
+                                <a href="#etapa-1">1. Explicação da aula</a>
+                                <a href="#atividade">2. Hora de praticar</a>
                             </nav>
                         </section>
                         <section className={styles.lembrete}>
                             <h2>Guarde essa ideia!</h2>
-                            <p>{conteudo.lembrete}</p>
+                            <p>Todo projeto evolui com testes e melhoria contínua. Revise e tente novamente sempre que necessário.</p>
                         </section>
                     </aside>
                 </div>

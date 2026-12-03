@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Footer from "@/app/components/Footer/Footer";
 import SidebarPosLogin from "@/app/components/SidebarPosLogin/SidebarPosLogin";
 import styles from "./conteudos.module.css";
@@ -8,7 +11,7 @@ import Botao from "@/app/components/Botoes/Botao/Botao";
 import Dropdown from "@/app/components/Dropdown/Dropdown";
 import CardConteudo from "@/app/components/Cards/CardConteudo/CardConteudo";
 import { RiRobot2Line } from "react-icons/ri";
-import { conteudos } from "@/app/dados/conteudos";
+import axios from "axios";
 
 const icons = {
     all: (
@@ -36,6 +39,31 @@ const icons = {
 
 
 export default function Conteudos() {
+    const [conteudos, setConteudos] = useState([]);
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState("");
+
+    useEffect(() => {
+        async function buscarConteudos() {
+            try {
+                setCarregando(true);
+                setErro("");
+
+                const resposta = await axios.get("http://localhost:8000/api/conteudos", {
+                    params: { per_page: 100 }
+                });
+
+                setConteudos(Array.isArray(resposta.data?.data) ? resposta.data.data : []);
+            } catch (error) {
+                setErro(error.response?.data?.message ?? "Nao foi possivel carregar os conteudos.");
+            } finally {
+                setCarregando(false);
+            }
+        }
+
+        buscarConteudos();
+    }, []);
+
     return (
         <SidebarPosLogin perfil="aluno">
             <div className={`${styles.container} mt-5 row`}>
@@ -60,15 +88,33 @@ export default function Conteudos() {
                     </div>
                 </div>
                 <div className="cards row mt-5">
-                    {Object.entries(conteudos).map(([id, conteudo]) => (
-                        <div className="col-12 col-md-6 col-xl-4" key={id}>
+                    {carregando && (
+                        <div className="col-12">
+                            <Texto texto="Carregando conteúdos..." />
+                        </div>
+                    )}
+
+                    {!carregando && erro && (
+                        <div className="col-12">
+                            <div className="alert alert-danger">{erro}</div>
+                        </div>
+                    )}
+
+                    {!carregando && !erro && conteudos.length === 0 && (
+                        <div className="col-12">
+                            <div className="alert alert-warning">Nenhum conteúdo encontrado.</div>
+                        </div>
+                    )}
+
+                    {!carregando && !erro && conteudos.map((conteudo) => (
+                        <div className="col-12 col-md-6 col-xl-4" key={conteudo.conId}>
                             <CardConteudo
-                                titulo={conteudo.titulo}
-                                miniTitulo={`${conteudo.categoria} · ${conteudo.nivel}`}
-                                tempo={conteudo.tempo}
+                                titulo={conteudo.conTitulo}
+                                miniTitulo={`${conteudo.categoria?.catDescricao ?? "Sem categoria"} · ${conteudo.conNivel ?? "Geral"}`}
+                                tempo="10 min"
                                 tipo1="Texto"
-                                texto={conteudo.descricao}
-                                href={`/aluno/conteudos/${id}`}
+                                texto={conteudo.conDescricao}
+                                href={`/aluno/conteudos/${conteudo.conId}`}
                             />
                         </div>
                     ))}
